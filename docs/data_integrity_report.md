@@ -7,8 +7,8 @@ Times are UTC; Madrid was UTC+2 during this period.
 
 > **This report describes the first frozen dataset (15 days).** Its check IDs refer to the tables in
 > [archive/freeze-2026-10-24/data_integrity_results.md](archive/freeze-2026-10-24/data_integrity_results.md).
-> [data_integrity_results.md](data_integrity_results.md) now holds the audit re-run on the second freeze (33 days);
-> see "Re-run on the second freeze" at the end for what changed.
+> [data_integrity_results.md](data_integrity_results.md) now holds the audit re-run on the third freeze (62 days).
+> The 33-day tables are in [archive/freeze-2026-11-11/](archive/freeze-2026-11-11/). See the two "Re-run" sections at the end.
 
 ## The short version
 1. **Collection is solid.** 2,168 snapshots, no failed runs, no duplicates, no missing values, and our own cleaned tables match the raw data exactly.
@@ -113,3 +113,14 @@ Dataset `data-freeze-2026-11-11`: every snapshot from 2026-10-09 05:58 UTC throu
 - **One more station appeared, once:** station 299 shows up in a single snapshot on Oct 28 (B7) and never again. It is why one station has a 100% blockout rate on one eligible snapshot in the service-level tables, and it should be ignored. Station 18 (first seen Oct 15) has been present since (B7).
 - **Weather:** 4 of 4,752 runs lack weather, temperatures range from 11.4 to 27.6 C, and 400 runs recorded rain with at most 2.3 mm (E1). That is still too little rain to test a weather effect.
 - **The limit is still time:** about a month of one season. The second freeze removed the "two weekly cycles" limit but not the "one season" limit.
+
+## Re-run on the third freeze (2026-12-10)
+Dataset `data-freeze-2026-12-10`: snapshots through 2026-12-10 23:50 UTC. Numbers: [data_integrity_results.md](data_integrity_results.md). The raw checks include station 299; the models exclude it, and G1 applies the same exclusion and matches exactly.
+
+- **Completeness:** 8,919 snapshots and 2,472,344 station rows; no duplicates or nulls (A1, A6). 4 of 8,923 runs failed (A5). 23 gaps over 15 minutes; apart from the early ones and the two known outages they are 15 to 30 minutes (A3b).
+- **First repeated feed timestamp:** one snapshot repeats the previous one exactly (A7). Negligible.
+- **A test station in the feed.** Station 299 is named `LABMAD` ("pruebas laboratorio madrid"), has 2 docks and coordinates in Madrid. It appeared once on Oct 28 and then continuously. It is not a Valencia station. This corrects the 33-day note that called it a one-off.
+- **The network changed:** stations 16, 18 and 70 began operating around Nov 17; station 150 appeared on Dec 3 and is marked not installed (B5, B7).
+- **`last_reported`** still does not track changes: it moved in 3.3% of intervals where the count changed (C3b).
+- **Frozen counts:** 3.15% of readings unchanged for 6 hours and 0.69% for 12 hours (D8), in line with earlier freezes.
+- **Weather is now missing for 477 of 8,923 runs (5%)**, mostly in mid November and around Dec 1 (E1). The recorded errors are mainly Open-Meteo read timeouts, with some rate-limit (429) and 503 responses. Station data is unaffected and no analysis uses weather yet. If weather is ever analysed, the gaps can be filled from Open-Meteo's historical data.

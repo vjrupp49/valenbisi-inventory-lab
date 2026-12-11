@@ -211,3 +211,16 @@ def test_holiday_flag_from_seed(tmp_path):
     con = build_dbt(tmp_path, *hand_made(series, start))
     got = dict(con.execute("select local_date, bool_or(is_holiday) from fct_station_snapshot group by 1").fetchall())
     assert got[datetime(2026, 10, 12).date()] is True and got[datetime(2026, 10, 13).date()] is False
+
+
+def test_excluded_lab_station_never_reaches_the_models(tmp_path):
+    """SYNTHETIC: station 299 is the operator's lab station (seeds/excluded_stations.csv)."""
+    status, meta, info = hand_made({"A": [3, 4, 3], "299": [2, 2, 2]}, datetime(2030, 1, 7, 10, 0, tzinfo=timezone.utc))
+    build_dbt(tmp_path, status, meta, info)
+    con = duckdb.connect(str(tmp_path / "t.duckdb"), read_only=True)
+    try:
+        for table in ("dim_station", "fct_station_snapshot", "fct_station_hour"):
+            assert con.execute(f"select count(*) from {table} where station_id = '299'").fetchone()[0] == 0
+        assert con.execute("select count(*) from fct_station_snapshot where station_id = 'A'").fetchone()[0] == 3
+    finally:
+        con.close()

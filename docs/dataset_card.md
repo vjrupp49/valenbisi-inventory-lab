@@ -1,11 +1,15 @@
 # Dataset card: frozen datasets
 
-Two freezes so far. The current results use the second; the first is kept for comparison.
+Three freezes so far. The current results use the third; the earlier ones are kept for comparison.
 
 | Tag (on the `data` branch) | Through | Full days | Commit |
 |---|---|---|---|
-| `data-freeze-2026-11-11` (current) | 2026-11-11 23:50 UTC | 33 complete Madrid-local days (Oct 10 to Nov 11); includes the Oct 25 clock change | `7d39358d15e60f59a56514666454026fc6e77b78` |
+| `data-freeze-2026-12-10` (current) | 2026-12-10 23:50 UTC | 62 complete Madrid-local days (Oct 10 to Dec 10) | `4a603d04281fcf73096b8cd9765205281bf6702b` |
+| `data-freeze-2026-11-11` (second) | 2026-11-11 23:50 UTC | 33 complete Madrid-local days (Oct 10 to Nov 11); includes the Oct 25 clock change | `7d39358d15e60f59a56514666454026fc6e77b78` |
 | `data-freeze-2026-10-24` (first) | 2026-10-24 23:50 UTC | 15 complete UTC days | `07374474a378d98f615c302dc51a87150732a8fa` |
+
+The third freeze has 2,472,344 station rows in 8,919 snapshots across 279 ids (audit check A1); one of them, 299, is an operator lab station in Madrid and is removed in the models (`dbt/seeds/excluded_stations.csv`).
+Recreate it: `git -C data_repo worktree add ../data_frozen_60d data-freeze-2026-12-10`.
 
 The second freeze has 1,314,403 station rows in 4,748 snapshots across 278 stations (audit check A1). Results from the first freeze are archived in `docs/archive/freeze-2026-10-24/`.
 Recreate the second: `git -C data_repo worktree add ../data_frozen_30d data-freeze-2026-11-11` (ignored by git).
@@ -46,7 +50,7 @@ git -C data_repo worktree add ../data_frozen data-freeze-2026-10-24
 
 ## Known problems in this dataset
 See [data_integrity_report.md](data_integrity_report.md). The most important: `last_reported` is not a usable
-freshness signal, and the period is only about one autumn month.
+freshness signal, and the period is only two autumn months.
 
 ## Later datasets
-New freezes get their own tag (next: about 2026-12-10, then about 2027-01-09). Never move or reuse an existing tag.
+New freezes get their own tag (next: about 2027-01-09). Never move or reuse an existing tag.

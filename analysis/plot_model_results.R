@@ -32,7 +32,7 @@ p1 <- ggplot(f, aes(model, brier, fill = model == "Gradient boosting")) +
   facet_wrap(~horizon) + coord_flip() +
   labs(x = NULL, y = "Brier score (lower is better); bars = 95% interval from resampling test days",
        title = "Forecasting an empty station: a clear edge at 1 hour that fades by 6",
-       subtitle = paste0("Rolling-origin backtest on ", n_test, " test days, frozen dataset data-freeze-2026-11-11. Early result from about a month of autumn data.")) +
+       subtitle = paste0("Rolling-origin backtest on ", n_test, " test days, frozen dataset data-freeze-2026-12-10. Early result from two months of autumn data.")) +
   theme_minimal(base_size = 11) + theme(plot.subtitle = element_text(size = 8))
 ggsave(file.path(out, "forecast_brier.png"), p1, width = 10, height = 4.2, dpi = 130)
 

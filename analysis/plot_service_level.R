@@ -7,7 +7,7 @@ cache <- file.path("reports", "_cache")
 out   <- file.path("docs", "figures")
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 # Day counts come from table S1 of docs/service_level_results.md so the subtitles cannot go stale.
-FREEZE <- "data-freeze-2026-11-11"   # git tag the results come from; update with each new freeze
+FREEZE <- "data-freeze-2026-12-10"   # git tag the results come from; update with each new freeze
 s1 <- grep("^[|] (weekday|weekend|holiday) [|]", readLines(file.path("docs", "service_level_results.md"), encoding = "UTF-8"), value = TRUE)
 parts <- strsplit(s1, "|", fixed = TRUE)
 n_days <- setNames(as.integer(sapply(parts, function(x) trimws(x[3]))), sapply(parts, function(x) trimws(x[2])))

@@ -37,6 +37,8 @@ seeds:
   valenbisi:
     holidays:
       +column_types: {holiday_date: date}
+    excluded_stations:
+      +column_types: {station_id: varchar}
 
 models:
   valenbisi:

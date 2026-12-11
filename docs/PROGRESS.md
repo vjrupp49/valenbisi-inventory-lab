@@ -139,3 +139,10 @@
 - Open: station 299 appears in one snapshot on Oct 28; harmless, but it shows up as a 100% blockout station with one eligible row in service-level tables.
 
 - Social preview image for the GitHub repo made by analysis/make_social_preview.R (docs/figures/social_preview.png) and uploaded in the repo settings on 2026-11-12.
+
+## 2026-12-10 Third freeze and 62-day re-run
+- Tag `data-freeze-2026-12-10` (commit 4a603d0, last snapshot 23:50 UTC) pushed; worktree `data_frozen_60d/`. 33-day results archived in docs/archive/freeze-2026-11-11/.
+- Found station 299 = JCDecaux lab station in Madrid (LABMAD). Excluded through new seed `dbt/seeds/excluded_stations.csv` in both staging models; audit reconciliation applies the same exclusion; new test. 51 tests pass; dbt 47 pass, 1 expected gap warning; G1 matches.
+- Findings held: stockout 12.3%, blockout 6.6%; 1-hour forecast 17.0% better Brier than best baseline (56/56 test days); 6-hour forecast now clearly worse than weekly average; simulation ordering unchanged, 3-hour edge 39/day (was 33).
+- Open (collector, not changed): Open-Meteo weather missing in 477 runs (5%), mostly ReadTimeout. Options: longer timeout in src/ingest.py, or backfill from the Open-Meteo archive at analysis time. Question for Vincent.
+- Open: one ingest run from 2026-12-10 13:40 UTC was left 'queued' on GitHub; harmless.

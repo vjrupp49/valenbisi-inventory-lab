@@ -204,6 +204,8 @@ RECON_RAW = """
 SELECT count(*) AS rows_, count(*) FILTER (WHERE inst AND rent AND b = 0) AS stockouts,
        count(*) FILTER (WHERE inst AND ret AND d = 0) AS blockouts, count(*) FILTER (WHERE inst) AS installed_rows
 FROM pairs
+-- same exclusion as the dbt staging models (non-Valencia lab station); the raw checks above still include it
+WHERE CAST(station_id AS VARCHAR) NOT IN (SELECT station_id FROM read_csv('{excluded}', all_varchar = true))
 """
 RECON_DBT = """
 SELECT count(*) AS rows_, count(*) FILTER (WHERE is_stockout) AS stockouts,
@@ -249,7 +251,8 @@ def run(data: Path, out: Path, dbt_db: Path | None) -> dict:
         results[cid] = df
         lines += [f"### {cid}. {title}", "", md_table(df)]
     if dbt_db is not None and dbt_db.exists():
-        raw = con.sql(RECON_RAW).df()
+        excluded = (Path(__file__).resolve().parents[2] / "dbt" / "seeds" / "excluded_stations.csv").as_posix()
+        raw = con.sql(RECON_RAW.format(excluded=excluded)).df()
         d = duckdb.connect(str(dbt_db), read_only=True)
         try:
             mod = d.sql(RECON_DBT).df()
