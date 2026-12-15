@@ -1,0 +1,210 @@
+---
+title: "Valencia bike atlas"
+---
+
+```{r setup, include=FALSE}
+# Build from the repo root:  Rscript docs/atlas/knit.R
+# Every number in the page is computed here from the tables in data/; none is typed by hand.
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, results = "asis")
+library(dplyr)
+read <- function(x) read.csv(file.path("data", paste0(x, ".csv")), encoding = "UTF-8")
+pct <- function(x, d = 0) paste0(formatC(100 * x, format = "f", digits = d), "%")
+num <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
+st <- read("stations")
+week <- read("week_hour")
+city <- read("city_hour")
+day <- read("city_day")
+near <- read("nearby_by_hour")
+totals <- read("totals")
+rain <- read("rain_summary")
+stab <- read("cluster_stability")
+streak <- read("streaks") |> left_join(st[, c("station_id", "name")], by = "station_id")
+dead <- read("dead_stations")
+jumps <- read("jumps") |> left_join(st[, c("station_id", "cluster")], by = "station_id")
+table_md <- function(df) cat(knitr::kable(df, format = "pipe", row.names = FALSE), sep = "\n")
+
+n_st <- nrow(st)
+n_type <- table(factor(st$cluster, 1:4))
+wd <- city[city$day_type == "weekday", ]
+half <- {x <- sort(st$activity_per_day, decreasing = TRUE); which(cumsum(x) >= sum(x) / 2)[1] / n_st}
+uncovered <- 1 - sum(near$n_covered) / sum(near$n_empty)
+expected <- sum(near$expected_uncovered) / sum(near$n_empty)
+at8 <- jumps |> filter(hour == 8) |> summarise(all = sum(added), magnets = sum(added[cluster == 4]))
+first_month <- mean(day$bikes_docked[substr(day$local_date, 1, 7) == "2026-10"])
+last_month <- mean(day$bikes_docked[substr(day$local_date, 1, 7) == "2026-12"])
+dis <- function(m) mean(day$bikes_disabled[substr(day$local_date, 1, 7) == m])
+busiest <- week[which.max(week$activity_per_day), ]
+days_name <- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+```
+
+# Valencia bike atlas
+
+**What `r n_st` bike stations did, minute by minute, over `r nrow(day)` days (10 October to 10 December 2026).**
+
+This is a picture book, not an argument. It collects what the data shows about how Valencia's public bikes
+move. The data is a reading of every station every 10 minutes, collected automatically by this project.
+Everything here describes what happened; it does not prove why. [How it was made](#how-it-was-made) and
+[what to be careful about](#what-to-be-careful-about) are at the end.
+
+![Animated map of an average weekday: station fill level hour by hour](figures/day_in_valencia.svg)
+
+*Watch the clock: red stations are nearly empty, blue nearly full. Around 08:00 the map flips.*
+
+**[Open the clickable map](stations_map.geojson)** (zoom in and click any station).
+
+## Ten things in the data
+
+1. Across the whole network a station has no bike **`r pct(totals$stockout_rate, 1)`** of the time, and no free dock **`r pct(totals$blockout_rate, 1)`** of the time.
+2. Stations fall into **four daily patterns**: `r n_type[1]` drain in the morning, `r n_type[4]` fill in the morning, `r n_type[3]` stay low all day, `r n_type[2]` stay steady.
+3. The busiest hour of the week is **`r days_name[busiest$dow]` at `r sprintf("%02d:00", busiest$hour)`**.
+4. The busiest **`r pct(half)`** of stations see half of all bike movement.
+5. When a station is empty, another within 400 m has a bike **`r pct(1 - uncovered)`** of the time.
+6. But empty stations **cluster**: there is no bike nearby `r pct(uncovered, 1)` of the time, against `r pct(expected, 1)` if stations emptied independently.
+7. In the middle of a weekday about **`r num(max(wd$bikes_docked) - min(wd$bikes_docked))`** fewer bikes sit in racks than at night.
+8. **Rain** goes with `r pct(-rain$change)` less movement (plausible range `r pct(-rain$hi)` to `r pct(-rain$lo)`).
+9. Sudden arrivals of 8 or more bikes spike at **08:00**, and `r pct(at8$magnets / at8$all)` of them are at stations that fill in the morning.
+10. The number of bikes parked in racks **rose** from about `r num(first_month)` in October to `r num(last_month)` in early December.
+
+## 1. The network
+
+![Map of all stations, sized by number of docks](figures/01_network.png)
+
+`r n_st` stations with `r num(sum(st$capacity))` docks. The median station has `r num(median(st$capacity))` docks;
+the largest has `r num(max(st$capacity))`.
+
+## 2. Where it runs empty, and where it runs full
+
+![Two maps: share of time with no bike, and share of time with no free dock](figures/02_empty_full.png)
+
+The two problems live in different places. Empty stations concentrate in the west and centre and around the
+university campus; full stations concentrate in the east.
+
+```{r}
+top <- function(var) {
+  st |> arrange(desc(.data[[var]])) |> head(8) |>
+    transmute(Station = paste(station_id, name), Docks = capacity, `Share of time` = pct(.data[[var]]))
+}
+cat("\n**Most often with no bike**\n\n"); table_md(top("stockout_rate"))
+cat("\n**Most often with no free dock**\n\n"); table_md(top("blockout_rate"))
+```
+
+## 3. Four kinds of station
+
+I grouped stations by the shape of their average weekday (how full they are at each hour), using a standard
+clustering method (k-means). The names are mine.
+
+![Four daily fill curves](figures/03_personalities.png)
+
+![Where each of the four kinds of station is](figures/04_personality_map.png)
+
+The morning magnets include the university campus and Hospital La Fe: places people ride **to**. The morning
+drains are places people ride **from**, most likely homes.
+
+**How firm are the groups?** Choosing four is a judgement. Re-grouping on separate halves of the data keeps
+`r pct(stab$same_group[1])` of stations in the same group (alternate weekdays) and `r pct(stab$same_group[2])`
+(first half against second half). Treat them as a useful summary with soft edges.
+
+## 4. The morning tide
+
+![Maps of how many bikes each station gains or loses in the morning and evening](figures/05_tide.png)
+
+In the morning, bikes leave the red areas and pile up in the blue ones. The evening is a fainter mirror image:
+the return is spread over more of the day than the departure.
+
+## 5. The shape of a week
+
+![Heatmaps of movement, empty stations and full stations by day and hour](figures/06_week.png)
+
+Weekdays have a sharp 08:00 peak and a long afternoon. Weekends start late and have no morning peak. Stations
+are most likely to be empty, and also most likely to be full, **in the small hours**, when few people ride and
+whatever the evening left behind stays put.
+
+## 6. Bikes in the racks
+
+![Total bikes parked by hour, and daily totals](figures/07_fleet.png)
+
+A bike that is not in a rack is being ridden, on a truck, or out of the system, so the dips are a rough guide to
+use. Two things changed over the period and I cannot say why:
+
+- Bikes in racks rose by `r pct(last_month / first_month - 1)` from October to early December. A few stations
+  were switched on in November, but that is only `r num(max(day$stations) - min(day$stations))` stations.
+- Bikes marked as out of service fell from about `r num(dis("2026-10"))` to `r num(dis("2026-12"))`.
+
+## 7. Is there a bike a short walk away?
+
+![Map of how often an empty station has a neighbour with bikes](figures/08_backup.png)
+
+"Nearby" means within 400 m in a straight line, so the real walk is longer. The dark dots are the places where
+an empty station is a real problem. Many are on the edge of the network: `r sum(st$n_neighbours == 0)` stations have no
+neighbour at all within 400 m. The table lists the worst of those that do have neighbours.
+
+```{r}
+w <- st |> filter(n_empty >= 500, n_neighbours > 0) |> arrange(covered_share) |> head(8) |>
+  transmute(Station = paste(station_id, name), `Neighbours within 400 m` = n_neighbours,
+            `Time empty` = pct(stockout_rate), `Bike nearby when empty` = pct(covered_share))
+table_md(w)
+```
+
+## 8. Where the action is
+
+![Map of movement per station and how concentrated it is](figures/09_activity.png)
+
+"Movement" counts changes in the number of bikes between readings. It is a **lower bound** on trips: one bike
+leaving and another arriving within the same 10 minutes cancel out.
+
+## 9. Rain
+
+![Bike movement in rainy and dry hours](figures/10_rain.png)
+
+Only `r rain$rain_days` days had any rain (`r rain$rain_hours` hours), and some weather readings are missing, so
+the size of the drop is very uncertain. The direction is what you would expect.
+
+## 10. Trucks, or commuters?
+
+![Sudden large changes by hour of day](figures/11_jumps.png)
+
+A jump of 8 or more bikes in 10 minutes looks like a truck. But at 08:00, `r at8$magnets` of `r at8$all` such
+arrivals were at morning-magnet stations, the places people commute to. That looks more like **a crowd
+arriving** than a delivery.
+
+This mattered for the rest of the project, because the [rebalancing simulation](../simulation_findings.md) treats
+every such jump as a truck and leaves it out of rider demand. So I re-ran it counting them all as riders instead.
+The ranking of strategies did not change; the benefit of the 3-hour forecast got somewhat smaller
+([numbers](../simulation_jump_sensitivity.md)).
+
+## Records
+
+```{r}
+rec <- function(k) streak |> filter(kind == k) |> arrange(desc(hours)) |> head(5) |>
+  transmute(Station = paste(station_id, name), Hours = num(hours), Starting = from_date)
+cat("\n**Longest unbroken spell with no bike**\n\n"); table_md(rec("empty"))
+cat("\n**Longest unbroken spell with no free dock**\n\n"); table_md(rec("full"))
+```
+
+The three longest empty spells are the university stations over the holiday weekend of 10 to 13 October, when the
+campus was quiet. A very long spell can also mean a station that stopped reporting properly. Relatedly, `r nrow(dead)` stations
+at some point reported **no bikes and no free docks at once** while claiming to be open
+(`r num(sum(dead$n_dead))` readings), which is what a broken station looks like. Those readings are left out of
+the records above but are still counted as empty and full elsewhere.
+
+## How it was made
+
+1. A scheduled job saves every station's status every 10 minutes (official open feed).
+2. SQL models (dbt on DuckDB) clean it. This atlas uses the frozen copy `data-freeze-2026-12-10`, so it can be
+   rebuilt exactly.
+3. [`src/atlas/build_data.py`](../../src/atlas/build_data.py) makes the summary tables in [`data/`](data/).
+4. [`figures.R`](figures.R) draws the charts, [`src/atlas/animate_day.py`](../../src/atlas/animate_day.py) the
+   animation, and [`atlas.Rmd`](atlas.Rmd) writes this page.
+
+## What to be careful about
+
+- **Two autumn months.** No summer, no Christmas, no Fallas.
+- **No trip data.** We see how many bikes are at each station, not who went where. Arrows between places are
+  never measured, only inferred from what rises and falls.
+- **Stations can be empty between readings** and we would miss it.
+- **Station names** come from the feed, tidied up automatically.
+- **Descriptive only.** Nothing here shows that one thing causes another.
+
+---
+
+*Station data: JCDecaux Open Licence (Valenbisi GBFS). Weather: Open-Meteo, CC BY 4.0.*

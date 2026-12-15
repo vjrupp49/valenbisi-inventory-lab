@@ -146,3 +146,10 @@
 - Findings held: stockout 12.3%, blockout 6.6%; 1-hour forecast 17.0% better Brier than best baseline (56/56 test days); 6-hour forecast now clearly worse than weekly average; simulation ordering unchanged, 3-hour edge 39/day (was 33).
 - Open (collector, not changed): Open-Meteo weather missing in 477 runs (5%), mostly ReadTimeout. Options: longer timeout in src/ingest.py, or backfill from the Open-Meteo archive at analysis time. Question for Vincent.
 - Open: one ingest run from 2026-12-10 13:40 UTC was left 'queued' on GitHub; harmless.
+
+## 2026-12-15 Valencia bike atlas (unattended session)
+- Added docs/atlas/ (atlas.Rmd -> README.md, figures.R, data/), src/atlas/ (build_data.py, animate_day.py), tests/test_atlas.py. Made it the front of the README.
+- Found: morning 8+ bike "jumps" are mostly at morning-destination stations (probably commuters, not trucks). Tested the simulation with all jumps as riders: ordering unchanged, 3 h forecast edge 39 -> 33 per day (docs/simulation_jump_sensitivity.md).
+- Found: 22 stations sometimes report 0 bikes and 0 docks while renting (4,263 readings). Documented; headline definitions not changed.
+- Decisions: no street basemap (would need a download Vincent had not approved); no GitHub Pages; 400 m as "nearby"; 4 station types (85% / 75% stable on split data).
+- Questions for Vincent: add an OpenStreetMap outline behind the maps? Exclude 0-bikes-0-docks readings from headline rates?

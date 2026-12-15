@@ -26,3 +26,9 @@ Numbers match [case_study.md](case_study.md). If you re-run the analysis, update
 
 ## Words to be able to explain without notes
 Stockout and blockout; why `last_reported` was dropped; rolling-origin backtest; Brier score; AUC; calibration; lower bound; what the simulation can and can't show.
+
+## If you have the atlas open
+[Valencia bike atlas](atlas/README.md). Three things to point at:
+1. **The animation.** "Watch 08:00: whole neighbourhoods empty and the university fills."
+2. **Trucks or commuters.** "I assumed big jumps were delivery trucks. Then I saw most 8 a.m. jumps were at places people commute to. I re-ran the simulation the other way, and the ranking of strategies held."
+3. **Backup bikes.** "An empty station usually has a neighbour with bikes, 90% of the time, but the failures cluster more than chance would predict."

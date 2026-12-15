@@ -56,6 +56,15 @@ moves (a hypothesis; there is no truck data), a budget of 24 transfers a day is 
 - It **does not show** real savings, the right number of trucks, or that Valenbisi's real operations are anything like the "reactive" policy.
 - The conclusion about forecasts rests on translating a forecast score (AUC) into simulated noise, which is a rough matching of ranking skill only.
 
+## Are the "truck moves" really trucks? (tested 2026-12-15)
+The [atlas](atlas/README.md) found that most 08:00 arrivals of 8 or more bikes are at stations people commute to, so some moves the simulation treats as trucks are probably riders. I re-ran the baseline at the other extreme, counting every change as riders ([numbers](simulation_jump_sensitivity.md)):
+
+- The order of strategies is **unchanged**: 3-hour forecast, then 1-hour, then reactive, then 6-hour, then fixed route.
+- The 3-hour forecast's edge over reactive is 33 lost pickups a day (CI 27 to 39) instead of 39 (CI 33 to 45).
+- Reactive rebalancing avoids 70 a day instead of 91.
+
+So the conclusion does not depend on that assumption, though the sizes do.
+
 ## What changed with more data
 | Lost pickups avoided per day | 15 days | 33 days | 62 days |
 |---|---|---|---|

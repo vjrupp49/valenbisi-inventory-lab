@@ -46,3 +46,14 @@ python src/simulate/run.py                                  # fully synthetic si
 python src/export_marts.py --db dbt/target/valenbisi.duckdb --out dashboard/data
 Rscript -e 'shiny::runApp("dashboard")'
 ```
+
+## The atlas
+After `dbt build` on the frozen data:
+
+```
+python src/atlas/build_data.py
+python src/atlas/animate_day.py
+Rscript docs/atlas/figures.R
+Rscript docs/atlas/knit.R
+```
+R packages: ggplot2, dplyr, tidyr, ggrepel, patchwork, scales, ragg, knitr.

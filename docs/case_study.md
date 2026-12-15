@@ -2,6 +2,8 @@
 
 **One-line summary.** I collected Valencia's live bike-share feed every 10 minutes, cleaned it, modelled it in SQL, and asked whether forecasting empty stations would help rebalance bikes. It helps, but less than you'd expect, and I can say how much and how sure I am.
 
+For the maps and charts version, see the [Valencia bike atlas](atlas/README.md).
+
 All numbers below come from scripts in this repo run on a frozen dataset (62 complete days, 275 stations, Oct 10 to Dec 10 2026; earlier versions used 15 and 33 days, and what changed is noted below). Every figure links to the document that produced it. Results are early: one autumn, no weather, holiday or seasonal conclusions yet.
 
 ## The question

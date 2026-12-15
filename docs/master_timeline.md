@@ -52,6 +52,7 @@ and the long-run re-checks. The re-checks are what turns a two-week snapshot int
 | 2026-11-04 to 05 | Phase 8 (local dashboard) and Phase 9 (case study, interview script, README rewritten as a landing page). |
 | 2026-11-11 | A 50-minute GitHub Actions outage (4 failed runs, 4 snapshots lost); recovered unaided. |
 | 2026-11-12 | Second freeze `data-freeze-2026-11-11` (33 complete days). Whole analysis re-run; 15-day results kept in `docs/archive/freeze-2026-10-24/`. |
+| 2026-12-15 | [Valencia bike atlas](atlas/README.md) added and made the front page: maps, animation, station types, rain, records; simulation tested with truck jumps counted as riders. |
 | 2026-12-10 | Third freeze `data-freeze-2026-12-10` (62 days). Found and excluded a Madrid lab station in the feed. 33-day results kept in `docs/archive/freeze-2026-11-11/`. |
 
 ## 4. What the project has found so far (all from scripts on the frozen 62-day dataset)
