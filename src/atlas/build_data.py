@@ -61,6 +61,19 @@ def matched_agreement(a: np.ndarray, b: np.ndarray, k: int = 4) -> float:
     return max(float((a == np.array(p)[b]).mean()) for p in permutations(range(k)))
 
 
+def number_groups(x: np.ndarray, labels: np.ndarray, hours: list) -> np.ndarray:
+    """Renumber the four groups so the names used in the figures always land on the right one.
+
+    1 = loses the most between 04:00 and 13:00, 4 = gains the most; of the other two, 2 is the fuller, 3 the emptier.
+    """
+    centres = np.array([x[labels == c].mean(0) for c in range(4)])
+    swing = centres[:, hours.index(13)] - centres[:, hours.index(4)]
+    drain, magnet = int(swing.argmin()), int(swing.argmax())
+    middle = sorted((c for c in range(4) if c not in (drain, magnet)), key=lambda c: -centres[c].mean())
+    number = {drain: 1, middle[0]: 2, middle[1]: 3, magnet: 4}
+    return np.array([number[int(c)] for c in labels])
+
+
 def longest_run(flags: np.ndarray, minutes: np.ndarray, max_step: float = 15.0) -> tuple[int, int]:
     """Longest run of True where consecutive readings are at most `max_step` minutes apart.
 
@@ -84,7 +97,14 @@ def build(db: Path, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(db), read_only=True)
     q = lambda sql: con.execute(sql).df()
-    save = lambda df, name: df.to_csv(out / f"{name}.csv", index=False, float_format="%.5g")
+
+    def save(df, name, order=None):
+        # A fixed row order, so rebuilding from the same freeze gives the same files.
+        keys = order or [c for c in ("split", "local_date", "day_type", "station_id", "dow", "hour", "kind") if c in df.columns]
+        if keys:
+            df = df.sort_values(keys, kind="stable")
+        df.to_csv(out / f"{name}.csv", index=False, float_format="%.5g")
+
 
     # One view used everywhere: installed stations, complete local days only.
     con.execute(f"""
@@ -137,10 +157,8 @@ def build(db: Path, out: Path) -> None:
     """)
     wide = prof.pivot(index="station_id", columns="hour", values="fill").dropna()
     labels = kmeans(wide.to_numpy(), 4)
-    # Number the groups by their 04:00 -> 13:00 swing so numbering does not depend on the random start.
-    swing = {c: float((wide[labels == c][13] - wide[labels == c][4]).mean()) for c in range(4)}
-    order = {c: rank + 1 for rank, c in enumerate(sorted(swing, key=swing.get))}
-    group = pd.DataFrame({"station_id": wide.index, "cluster": [order[c] for c in labels]})
+    labels = number_groups(wide.to_numpy(), labels, list(wide.columns))
+    group = pd.DataFrame({"station_id": wide.index, "cluster": labels})
     st = st.merge(group, on="station_id", how="left")
 
     # Do the four groups hold up? Re-cluster on separate halves of the weekdays and compare.
@@ -228,7 +246,8 @@ def build(db: Path, out: Path) -> None:
     # --- weather: compare rainy and dry readings in the same weekday/weekend hour ---------------
     save(q("""
         with w as (
-            select c.local_date, c.hour, c.day_type, sum(c.activity) as activity,
+            -- average per reading times 6, so an hour with a missing reading is not mistaken for a quiet one
+            select c.local_date, c.hour, c.day_type, 6 * avg(c.activity) as activity,
                    max(m.precip_mm) as precip_mm, avg(m.temp_c) as temp_c
             from city c join stg_run_meta m on m.snapshot_ts = c.snapshot_ts
             where m.precip_mm is not null
@@ -244,7 +263,7 @@ def build(db: Path, out: Path) -> None:
 
     # Stations that say they are open but offer neither a bike nor a free dock.
     save(q("""select station_id, count(*) filter (where bikes = 0 and docks = 0 and is_renting) as n_dead,
-                     count(*) as n from s group by station_id having n_dead > 0 order by n_dead desc"""), "dead_stations")
+                     count(*) as n from s group by station_id having n_dead > 0"""), "dead_stations")
 
     # City-wide totals, defined exactly as in the service level report (all installed station-time).
     save(q("""select avg(is_stockout::int) filter (where is_stockout_eligible) as stockout_rate,
@@ -265,7 +284,7 @@ def build(db: Path, out: Path) -> None:
                 rows.append({"station_id": sid, "kind": kind,
                              "hours": (g.minute.iat[b] - g.minute.iat[a]) / 60,
                              "from_date": str(g.local_ts.iat[a])[:10]})
-    save(pd.DataFrame(rows).sort_values(["kind", "hours"], ascending=[True, False]), "streaks")
+    save(pd.DataFrame(rows), "streaks", order=["kind", "hours", "station_id"])
 
     # --- zoomable map (GitHub renders .geojson files) -------------------------------------------
     features = []

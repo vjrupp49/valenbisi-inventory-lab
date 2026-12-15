@@ -34,3 +34,10 @@ def test_kmeans_separates_two_obvious_groups_and_agreement_ignores_labels():
     labels = B.kmeans(x, 2)
     assert len(set(labels[:3])) == 1 and len(set(labels[3:])) == 1 and labels[0] != labels[3]
     assert B.matched_agreement(np.array([0, 0, 1, 1]), np.array([1, 1, 0, 0]), k=2) == 1.0
+
+
+def test_group_numbers_do_not_depend_on_the_starting_labels():
+    """SYNTHETIC curves at hours 4 and 13: drains, fuller-steady, emptier-steady, magnets."""
+    x = np.array([[0.8, 0.2], [0.6, 0.6], [0.2, 0.2], [0.1, 0.7]])
+    for raw in ([0, 1, 2, 3], [3, 2, 1, 0], [2, 0, 3, 1]):
+        assert B.number_groups(x, np.array(raw), [4, 13]).tolist() == [1, 2, 3, 4]

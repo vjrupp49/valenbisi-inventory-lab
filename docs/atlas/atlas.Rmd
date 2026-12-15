@@ -18,6 +18,7 @@ near <- read("nearby_by_hour")
 totals <- read("totals")
 rain <- read("rain_summary")
 stab <- read("cluster_stability")
+same <- setNames(stab$same_group, stab$split)
 streak <- read("streaks") |> left_join(st[, c("station_id", "name")], by = "station_id")
 dead <- read("dead_stations")
 jumps <- read("jumps") |> left_join(st[, c("station_id", "cluster")], by = "station_id")
@@ -101,7 +102,7 @@ The morning magnets include the university campus and Hospital La Fe: places peo
 drains are places people ride **from**, most likely homes.
 
 **How firm are the groups?** Choosing four is a judgement. Re-grouping on separate halves of the data keeps
-`r pct(stab$same_group[1])` of stations in the same group (alternate weekdays) and `r pct(stab$same_group[2])`
+`r pct(same[["odd vs even weekdays"]])` of stations in the same group (alternate weekdays) and `r pct(same[["first vs second half"]])`
 (first half against second half). Treat them as a useful summary with soft edges.
 
 ## 4. The morning tide

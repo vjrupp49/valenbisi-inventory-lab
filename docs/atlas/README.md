@@ -25,7 +25,7 @@ Everything here describes what happened; it does not prove why. [How it was made
 5. When a station is empty, another within 400 m has a bike **90%** of the time.
 6. But empty stations **cluster**: there is no bike nearby 9.7% of the time, against 6.1% if stations emptied independently.
 7. In the middle of a weekday about **335** fewer bikes sit in racks than at night.
-8. **Rain** goes with 36% less movement (plausible range 6% to 49%).
+8. **Rain** goes with 37% less movement (plausible range 7% to 50%).
 9. Sudden arrivals of 8 or more bikes spike at **08:00**, and 89% of them are at stations that fill in the morning.
 10. The number of bikes parked in racks **rose** from about 1,893 in October to 2,154 in early December.
 
