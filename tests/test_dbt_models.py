@@ -224,3 +224,17 @@ def test_excluded_lab_station_never_reaches_the_models(tmp_path):
         assert con.execute("select count(*) from fct_station_snapshot where station_id = 'A'").fetchone()[0] == 3
     finally:
         con.close()
+
+
+def test_station_offering_nothing_is_not_counted_as_empty_or_full(tmp_path):
+    """SYNTHETIC: a "renting" station with 0 bikes and 0 free docks is broken, so it leaves the headline rates."""
+    status, meta, info = hand_made({"A": [3, 0, 4]}, datetime(2030, 1, 7, 10, 0, tzinfo=timezone.utc))
+    status.loc[status.num_vehicles_available == 0, "num_docks_available"] = 0
+    build_dbt(tmp_path, status, meta, info)
+    con = duckdb.connect(str(tmp_path / "t.duckdb"), read_only=True)
+    try:
+        rows = con.execute("select is_dead, is_stockout_eligible, is_blockout_eligible from fct_station_snapshot "
+                           "where bikes = 0").fetchall()
+        assert rows == [(True, False, False)]
+    finally:
+        con.close()

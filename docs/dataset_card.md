@@ -1,10 +1,11 @@
 # Dataset card: frozen datasets
 
-Three freezes so far. The current results use the third; the earlier ones are kept for comparison.
+Four freezes so far. The current results use the fourth; the earlier ones are kept for comparison.
 
 | Tag (on the `data` branch) | Through | Full days | Commit |
 |---|---|---|---|
-| `data-freeze-2026-12-10` (current) | 2026-12-10 23:50 UTC | 62 complete Madrid-local days (Oct 10 to Dec 10) | `4a603d04281fcf73096b8cd9765205281bf6702b` |
+| `data-freeze-2026-12-29` (current) | 2026-12-29 23:50 UTC | 81 complete Madrid-local days (Oct 10 to Dec 29), includes Christmas | `30d1e5f6d49976aa29a860ea0011085a3df0d282` |
+| `data-freeze-2026-12-10` (third) | 2026-12-10 23:50 UTC | 62 complete Madrid-local days (Oct 10 to Dec 10) | `4a603d04281fcf73096b8cd9765205281bf6702b` |
 | `data-freeze-2026-11-11` (second) | 2026-11-11 23:50 UTC | 33 complete Madrid-local days (Oct 10 to Nov 11); includes the Oct 25 clock change | `7d39358d15e60f59a56514666454026fc6e77b78` |
 | `data-freeze-2026-10-24` (first) | 2026-10-24 23:50 UTC | 15 complete UTC days | `07374474a378d98f615c302dc51a87150732a8fa` |
 

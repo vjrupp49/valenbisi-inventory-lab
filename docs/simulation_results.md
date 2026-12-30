@@ -10,18 +10,18 @@ Counted pickups and returns are lower bounds on true trips. Jumps of 8 bikes or 
 |---|---|
 | n_stations_simulated | 275 |
 | n_stations_excluded_low_exposure | 0 |
-| n_days_used | 62 |
+| n_days_used | 81 |
 | jump_threshold_bikes | 8 |
-| jumps_up_per_day | 24.55 |
-| jumps_down_per_day | 24.56 |
-| counted_pickups_per_station_day_mean | 45.11 |
-| counted_returns_per_station_day_mean | 43.04 |
-| sigma_city_day | 0.2258 |
-| sigma_station_day | 0.1792 |
-| hourly_dispersion | 0.3276 |
-| night_station_level_bikes | 7.866 |
-| day_mean_station_level_bikes | 7.296 |
-| trip_hours | 0.3029 |
+| jumps_up_per_day | 21.16 |
+| jumps_down_per_day | 21.91 |
+| counted_pickups_per_station_day_mean | 42.31 |
+| counted_returns_per_station_day_mean | 40.6 |
+| sigma_city_day | 0.2593 |
+| sigma_station_day | 0.1885 |
+| hourly_dispersion | 0.3357 |
+| night_station_level_bikes | 7.96 |
+| day_mean_station_level_bikes | 7.436 |
+| trip_hours | 0.297 |
 | capacity_mean | 19.78 |
 
 ## E2. Forecast noise matched to the measured forecast accuracy
@@ -30,9 +30,9 @@ In the simulator the forecast predicts net bike outflow over the next H hours wi
 
 | horizon_h | measured_auc | noise_sd_bikes | auc_with_no_noise | auc_reactive_current_count_only | stockout_event_rate | note |
 |---|---|---|---|---|---|---|
-| 1 | 0.935 | 0 | 0.9145 | 0.9043 | 0.0743 | target AUC is not reachable even with no forecast noise; using noise 0 |
-| 3 | 0.8212 | 1.642 | 0.8407 | 0.8328 | 0.1516 |  |
-| 6 | 0.7228 | 6.008 | 0.8085 | 0.7743 | 0.2362 |  |
+| 1 | 0.94 | 0 | 0.918 | 0.9088 | 0.0704 | target AUC is not reachable even with no forecast noise; using noise 0 |
+| 3 | 0.831 | 1.819 | 0.8551 | 0.842 | 0.1435 |  |
+| 6 | 0.7329 | 5.892 | 0.8218 | 0.7862 | 0.2243 |  |
 
 ## E2b. Does the simulated network resemble the real one? (validation)
 
@@ -40,31 +40,31 @@ Real = the frozen dataset's headline shares (which include whatever rebalancing 
 
 | measure | real | simulated_no_rebalancing |
 |---|---|---|
-| share of station-time empty | 0.1228 | 0.078 |
-| share of station-time full | 0.0656 | 0.0684 |
-| mean bikes per station | 7.258 | 7.62 |
+| share of station-time empty | 0.1157 | 0.0777 |
+| share of station-time full | 0.0628 | 0.0638 |
+| mean bikes per station | 7.401 | 7.633 |
 
 ### Do simulated stations rank like real ones?
 
 | measure | spearman_across_stations | stations |
 |---|---|---|
-| empty | 0.853 | 275 |
-| full | 0.888 | 275 |
-| mean_bikes | 0.93 | 275 |
+| empty | 0.84 | 275 |
+| full | 0.9 | 275 |
+| mean_bikes | 0.932 | 275 |
 
 ### Time-of-day pattern
 
 | madrid_hours | real_empty | sim_empty | real_full | sim_full |
 |---|---|---|---|---|
-| night 00-05 | 0.1466 | 0.108 | 0.1186 | 0.1064 |
-| morning 06-11 | 0.1221 | 0.0757 | 0.0546 | 0.0487 |
-| afternoon 12-17 | 0.1083 | 0.0585 | 0.0327 | 0.047 |
-| evening 18-23 | 0.1142 | 0.0696 | 0.0563 | 0.0713 |
+| night 00-05 | 0.1392 | 0.1067 | 0.1115 | 0.0957 |
+| morning 06-11 | 0.1133 | 0.0742 | 0.0529 | 0.0445 |
+| afternoon 12-17 | 0.1026 | 0.0597 | 0.0323 | 0.0451 |
+| evening 18-23 | 0.1078 | 0.0704 | 0.0545 | 0.0697 |
 
 | measure | pearson_real_vs_sim |
 |---|---|
-| empty share by hour of day | 0.88 |
-| full share by hour of day | 0.95 |
+| empty share by hour of day | 0.889 |
+| full share by hour of day | 0.921 |
 
 ## E3. Baseline scenario (demand scale 1.0, 6 transfers per round, 100 replications, 5 simulated days each)
 
@@ -72,13 +72,13 @@ Lost pickups = riders who wanted a bike at an empty station. 'avoided' = reducti
 
 | policy | service_level | lost_pickups_per_day | stockout_station_hours_per_day | transfers_per_day | avoided_vs_none | avoided_ci_lo | avoided_ci_hi | sd_across_replications |
 |---|---|---|---|---|---|---|---|---|
-| none | 0.7982 | 2521 | 545.6 | 0 | 0 | 0 | 0 | 0 |
-| static | 0.8004 | 2495 | 535.2 | 18.4 | 26.04 | 21.96 | 30.12 | 20.8 |
-| reactive | 0.8058 | 2430 | 518.7 | 24 | 91.35 | 84.13 | 98.56 | 36.81 |
-| forecast_1h | 0.8068 | 2417 | 515.7 | 24 | 104.2 | 97.89 | 110.6 | 32.34 |
-| forecast_3h | 0.8089 | 2391 | 514 | 23.61 | 130.4 | 123.8 | 136.9 | 33.44 |
-| forecast_6h | 0.8021 | 2475 | 525.5 | 20.29 | 46.55 | 40.16 | 52.93 | 32.57 |
-| oracle_3h | 0.8095 | 2384 | 513 | 23.6 | 137.4 | 131.4 | 143.5 | 30.9 |
+| none | 0.8109 | 2222 | 513.3 | 0 | 0 | 0 | 0 | 0 |
+| static | 0.8137 | 2190 | 501.5 | 18.7 | 32.03 | 28.14 | 35.91 | 19.82 |
+| reactive | 0.8196 | 2123 | 482 | 24 | 99.14 | 92.79 | 105.5 | 32.38 |
+| forecast_1h | 0.8202 | 2115 | 480.3 | 24 | 107.2 | 101.6 | 112.7 | 28.39 |
+| forecast_3h | 0.8224 | 2090 | 478.7 | 23.76 | 132 | 125.6 | 138.4 | 32.5 |
+| forecast_6h | 0.815 | 2176 | 491.7 | 21.36 | 46.29 | 39.79 | 52.78 | 33.15 |
+| oracle_3h | 0.8233 | 2079 | 476.3 | 23.79 | 142.9 | 136.5 | 149.3 | 32.6 |
 
 ### E3b. Does forecasting add anything beyond reacting to current counts?
 
@@ -86,11 +86,11 @@ Positive = fewer lost pickups per day than the reactive policy. Interval = 95% c
 
 | policy | extra_lost_pickups_avoided_per_day_vs_reactive | lo95 | hi95 |
 |---|---|---|---|
-| static | -65.3 | -72.45 | -58.16 |
-| forecast_1h | 12.88 | 8.014 | 17.75 |
-| forecast_3h | 39.04 | 33.01 | 45.07 |
-| forecast_6h | -44.8 | -50.94 | -38.66 |
-| oracle_3h | 46.07 | 39.69 | 52.44 |
+| static | -67.11 | -74.52 | -59.7 |
+| forecast_1h | 8.046 | 4.136 | 11.96 |
+| forecast_3h | 32.88 | 27.39 | 38.36 |
+| forecast_6h | -52.85 | -59.26 | -46.45 |
+| oracle_3h | 43.74 | 38.52 | 48.96 |
 
 ## E4. Sensitivity to demand scale and rebalancing budget (40 replications per cell)
 
@@ -98,13 +98,13 @@ Demand scale 1.0 = counted pickups; higher values assume true demand is larger t
 
 | demand_scale | transfers_per_round | lost_per_day_none | lost_per_day_reactive | lost_per_day_forecast_3h | lost_per_day_oracle_3h | reactive_avoids_vs_none | forecast_3h_beats_reactive_by | fc_lo95 | fc_hi95 | oracle_beats_reactive_by | or_lo95 | or_hi95 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 3 | 2499 | 2443 | 2438 | 2433 | 56.23 | 5.43 | -2.361 | 13.22 | 9.9 | 2.656 | 17.14 |
-| 1 | 6 | 2499 | 2406 | 2371 | 2365 | 93.48 | 34.81 | 24.8 | 44.82 | 41.27 | 30.6 | 51.95 |
-| 1 | 12 | 2499 | 2344 | 2262 | 2245 | 155.8 | 81.67 | 70.04 | 93.29 | 98.34 | 86.22 | 110.5 |
-| 1.5 | 3 | 4906 | 4871 | 4845 | 4851 | 35.08 | 26.25 | 14.43 | 38.06 | 20.18 | 6.16 | 34.19 |
-| 1.5 | 6 | 4906 | 4849 | 4802 | 4794 | 56.8 | 46.92 | 31.49 | 62.35 | 54.94 | 38.99 | 70.89 |
-| 1.5 | 12 | 4906 | 4808 | 4714 | 4701 | 98.47 | 93.94 | 77.9 | 110 | 107.2 | 90.71 | 123.7 |
-| 2 | 3 | 7846 | 7814 | 7794 | 7795 | 32.05 | 20.56 | 3.955 | 37.16 | 19.36 | 3.917 | 34.79 |
-| 2 | 6 | 7846 | 7800 | 7739 | 7738 | 46.39 | 61.17 | 42.4 | 79.94 | 62.38 | 41.58 | 83.17 |
-| 2 | 12 | 7846 | 7762 | 7652 | 7655 | 84.13 | 109.8 | 85.54 | 134.1 | 106.9 | 83.17 | 130.7 |
+| 1 | 3 | 2176 | 2118 | 2108 | 2102 | 57.49 | 9.92 | 1.369 | 18.47 | 16.48 | 7.474 | 25.5 |
+| 1 | 6 | 2176 | 2080 | 2044 | 2034 | 96.04 | 35.88 | 27.73 | 44.02 | 45.98 | 37.41 | 54.54 |
+| 1 | 12 | 2176 | 2020 | 1949 | 1924 | 155.2 | 71.22 | 60.56 | 81.88 | 96.45 | 84.62 | 108.3 |
+| 1.5 | 3 | 4367 | 4328 | 4302 | 4305 | 38.59 | 26.08 | 14.21 | 37.95 | 23.46 | 11.04 | 35.89 |
+| 1.5 | 6 | 4367 | 4292 | 4245 | 4246 | 74.94 | 46.63 | 31.94 | 61.33 | 45.52 | 30.91 | 60.12 |
+| 1.5 | 12 | 4367 | 4251 | 4150 | 4141 | 116 | 100.3 | 82.45 | 118.2 | 109.7 | 89.27 | 130.1 |
+| 2 | 3 | 6895 | 6871 | 6844 | 6842 | 24.31 | 27.41 | 13.51 | 41.32 | 28.79 | 14.71 | 42.87 |
+| 2 | 6 | 6895 | 6858 | 6783 | 6782 | 37.58 | 74.54 | 58.38 | 90.7 | 75.98 | 59.13 | 92.83 |
+| 2 | 12 | 6895 | 6831 | 6699 | 6694 | 64.58 | 131.3 | 106.5 | 156.2 | 136.3 | 112.3 | 160.3 |
 

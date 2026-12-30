@@ -16,6 +16,10 @@ city <- read("city_hour")
 day <- read("city_day")
 near <- read("nearby_by_hour")
 totals <- read("totals")
+meta <- read("meta")
+first_day <- as.Date(meta$first_day)
+last_day <- as.Date(meta$last_day)
+long <- function(d) paste(as.integer(format(d, "%d")), month.name[as.integer(format(d, "%m"))])
 rain <- read("rain_summary")
 stab <- read("cluster_stability")
 same <- setNames(stab$same_group, stab$split)
@@ -40,7 +44,7 @@ days_name <- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday
 
 # Valencia bike atlas
 
-**What `r n_st` bike stations did, minute by minute, over `r nrow(day)` days (10 October to 10 December 2026).**
+**What `r n_st` bike stations did, minute by minute, over `r nrow(day)` days (`r long(first_day)` to `r long(last_day)` 2026).**
 
 This is a picture book, not an argument. It collects what the data shows about how Valencia's public bikes
 move. The data is a reading of every station every 10 minutes, collected automatically by this project.
@@ -53,6 +57,9 @@ Everything here describes what happened; it does not prove why. [How it was made
 
 **[Open the clickable map](stations_map.geojson)** (zoom in and click any station).
 
+**New: [Part 2, over time and up close](part2.md)**: Christmas, a calendar of every day, weekly trends, every station's
+day in one picture, and report cards for the hardest stations.
+
 ## Ten things in the data
 
 1. Across the whole network a station has no bike **`r pct(totals$stockout_rate, 1)`** of the time, and no free dock **`r pct(totals$blockout_rate, 1)`** of the time.
@@ -64,7 +71,7 @@ Everything here describes what happened; it does not prove why. [How it was made
 7. In the middle of a weekday about **`r num(max(wd$bikes_docked) - min(wd$bikes_docked))`** fewer bikes sit in racks than at night.
 8. **Rain** goes with `r pct(-rain$change)` less movement (plausible range `r pct(-rain$hi)` to `r pct(-rain$lo)`).
 9. Sudden arrivals of 8 or more bikes spike at **08:00**, and `r pct(at8$magnets / at8$all)` of them are at stations that fill in the morning.
-10. The number of bikes parked in racks **rose** from about `r num(first_month)` in October to `r num(last_month)` in early December.
+10. The number of bikes parked in racks **rose** from about `r num(first_month)` in October to `r num(last_month)` in December.
 
 ## 1. The network
 
@@ -127,7 +134,7 @@ whatever the evening left behind stays put.
 A bike that is not in a rack is being ridden, on a truck, or out of the system, so the dips are a rough guide to
 use. Two things changed over the period and I cannot say why:
 
-- Bikes in racks rose by `r pct(last_month / first_month - 1)` from October to early December. A few stations
+- Bikes in racks rose by `r pct(last_month / first_month - 1)` from October to December. A few stations
   were switched on in November, but that is only `r num(max(day$stations) - min(day$stations))` stations.
 - Bikes marked as out of service fell from about `r num(dis("2026-10"))` to `r num(dis("2026-12"))`.
 
@@ -186,12 +193,12 @@ The three longest empty spells are the university stations over the holiday week
 campus was quiet. A very long spell can also mean a station that stopped reporting properly. Relatedly, `r nrow(dead)` stations
 at some point reported **no bikes and no free docks at once** while claiming to be open
 (`r num(sum(dead$n_dead))` readings), which is what a broken station looks like. Those readings are left out of
-the records above but are still counted as empty and full elsewhere.
+the records above and, since 30 December, out of the headline empty and full rates.
 
 ## How it was made
 
 1. A scheduled job saves every station's status every 10 minutes (official open feed).
-2. SQL models (dbt on DuckDB) clean it. This atlas uses the frozen copy `data-freeze-2026-12-10`, so it can be
+2. SQL models (dbt on DuckDB) clean it. This atlas uses the frozen copy `r meta$freeze`, so it can be
    rebuilt exactly.
 3. [`src/atlas/build_data.py`](../../src/atlas/build_data.py) makes the summary tables in [`data/`](data/).
 4. [`figures.R`](figures.R) draws the charts, [`src/atlas/animate_day.py`](../../src/atlas/animate_day.py) the
@@ -199,7 +206,7 @@ the records above but are still counted as empty and full elsewhere.
 
 ## What to be careful about
 
-- **Two autumn months.** No summer, no Christmas, no Fallas.
+- **One autumn and early winter.** No spring, no summer, no Fallas, and only one Christmas.
 - **No trip data.** We see how many bikes are at each station, not who went where. Arrows between places are
   never measured, only inferred from what rises and falls.
 - **Stations can be empty between readings** and we would miss it.

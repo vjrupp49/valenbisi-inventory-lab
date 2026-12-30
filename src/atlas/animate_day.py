@@ -42,12 +42,14 @@ def main() -> None:
     px = LEFT + (x - x.min()) * scale + (PLOT_W - (x.max() - x.min()) * scale) / 2
     py = TOP + (y.max() - y) * scale
     dur = f"{24 * SECONDS_PER_HOUR:g}s"
+    meta = pd.read_csv(DATA / "meta.csv").iloc[0]
+    period = f"{pd.Timestamp(meta.first_day):%d %b} to {pd.Timestamp(meta.last_day):%d %b %Y}"
 
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
            'font-family="Segoe UI, Helvetica, Arial, sans-serif">',
            f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
            '<text x="40" y="38" font-size="24" font-weight="700" fill="#191919">A weekday in Valencia, hour by hour</text>',
-           '<text x="40" y="62" font-size="14" fill="#555">Each dot is a bike station. Average of weekdays, 10 Oct to 10 Dec 2026.</text>']
+           f'<text x="40" y="62" font-size="14" fill="#555">Each dot is a bike station. Average of weekdays, {period}.</text>']
     # colour legend
     for i in range(100):
         out.append(f'<rect x="{40 + i * 2}" y="76" width="2.2" height="10" fill="{colour(i / 99)}"/>')

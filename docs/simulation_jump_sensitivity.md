@@ -7,40 +7,40 @@ Same scenario and budget as E3 in [simulation_results.md](simulation_results.md)
 
 | case | pickups_per_station_day | share of station-time empty (simulated) | share of station-time full (simulated) |
 |---|---|---|---|
-| jumps of 8+ are trucks (published) | 45.11 | 0.078 | 0.0684 |
-| every change is riders | 46.19 | 0.0793 | 0.0636 |
+| jumps of 8+ are trucks (published) | 42.31 | 0.0777 | 0.0638 |
+| every change is riders | 43.27 | 0.0772 | 0.064 |
 
 ## J2. Lost pickups per day
 
 | case | policy | lost_pickups_per_day | avoided_vs_none |
 |---|---|---|---|
-| jumps of 8+ are trucks (published) | none | 2521 | 0 |
-| jumps of 8+ are trucks (published) | static | 2495 | 26.04 |
-| jumps of 8+ are trucks (published) | reactive | 2430 | 91.35 |
-| jumps of 8+ are trucks (published) | forecast_1h | 2417 | 104.2 |
-| jumps of 8+ are trucks (published) | forecast_3h | 2391 | 130.4 |
-| jumps of 8+ are trucks (published) | forecast_6h | 2475 | 46.55 |
-| jumps of 8+ are trucks (published) | oracle_3h | 2384 | 137.4 |
-| every change is riders | none | 2631 | 0 |
-| every change is riders | static | 2606 | 24.9 |
-| every change is riders | reactive | 2561 | 69.7 |
-| every change is riders | forecast_1h | 2545 | 85.98 |
-| every change is riders | forecast_3h | 2528 | 102.4 |
-| every change is riders | forecast_6h | 2600 | 31.01 |
-| every change is riders | oracle_3h | 2524 | 106.6 |
+| jumps of 8+ are trucks (published) | none | 2222 | 0 |
+| jumps of 8+ are trucks (published) | static | 2190 | 32.03 |
+| jumps of 8+ are trucks (published) | reactive | 2123 | 99.14 |
+| jumps of 8+ are trucks (published) | forecast_1h | 2115 | 107.2 |
+| jumps of 8+ are trucks (published) | forecast_3h | 2090 | 132 |
+| jumps of 8+ are trucks (published) | forecast_6h | 2176 | 46.29 |
+| jumps of 8+ are trucks (published) | oracle_3h | 2079 | 142.9 |
+| every change is riders | none | 2343 | 0 |
+| every change is riders | static | 2313 | 30.63 |
+| every change is riders | reactive | 2263 | 80.69 |
+| every change is riders | forecast_1h | 2256 | 87.35 |
+| every change is riders | forecast_3h | 2235 | 107.9 |
+| every change is riders | forecast_6h | 2309 | 34.4 |
+| every change is riders | oracle_3h | 2230 | 113.2 |
 
 ## J3. Each policy compared with reacting to current counts (positive = better)
 
 | case | policy | extra_avoided_vs_reactive | lo95 | hi95 |
 |---|---|---|---|---|
-| jumps of 8+ are trucks (published) | static | -65.3 | -72.45 | -58.16 |
-| jumps of 8+ are trucks (published) | forecast_1h | 12.88 | 8.01 | 17.75 |
-| jumps of 8+ are trucks (published) | forecast_3h | 39.04 | 33.01 | 45.07 |
-| jumps of 8+ are trucks (published) | forecast_6h | -44.8 | -50.94 | -38.66 |
-| jumps of 8+ are trucks (published) | oracle_3h | 46.07 | 39.69 | 52.44 |
-| every change is riders | static | -44.8 | -50.65 | -38.96 |
-| every change is riders | forecast_1h | 16.27 | 10.67 | 21.87 |
-| every change is riders | forecast_3h | 32.73 | 26.63 | 38.83 |
-| every change is riders | forecast_6h | -38.7 | -45.23 | -32.16 |
-| every change is riders | oracle_3h | 36.91 | 31.11 | 42.71 |
+| jumps of 8+ are trucks (published) | static | -67.11 | -74.52 | -59.7 |
+| jumps of 8+ are trucks (published) | forecast_1h | 8.05 | 4.14 | 11.96 |
+| jumps of 8+ are trucks (published) | forecast_3h | 32.88 | 27.39 | 38.36 |
+| jumps of 8+ are trucks (published) | forecast_6h | -52.85 | -59.26 | -46.45 |
+| jumps of 8+ are trucks (published) | oracle_3h | 43.74 | 38.52 | 48.96 |
+| every change is riders | static | -50.07 | -56.93 | -43.2 |
+| every change is riders | forecast_1h | 6.66 | 1.77 | 11.54 |
+| every change is riders | forecast_3h | 27.24 | 20.77 | 33.7 |
+| every change is riders | forecast_6h | -46.29 | -52.92 | -39.66 |
+| every change is riders | oracle_3h | 32.52 | 26.68 | 38.37 |
 

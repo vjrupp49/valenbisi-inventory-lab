@@ -8,6 +8,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "atlas"))
 
 import build_data as B  # noqa: E402
+import build_more as M  # noqa: E402
 
 
 def test_haversine_one_degree_of_latitude_is_about_111_km():
@@ -41,3 +42,11 @@ def test_group_numbers_do_not_depend_on_the_starting_labels():
     x = np.array([[0.8, 0.2], [0.6, 0.6], [0.2, 0.2], [0.1, 0.7]])
     for raw in ([0, 1, 2, 3], [3, 2, 1, 0], [2, 0, 3, 1]):
         assert B.number_groups(x, np.array(raw), [4, 13]).tolist() == [1, 2, 3, 4]
+
+
+def test_christmas_comparison_windows():
+    last = pd.Timestamp("2026-12-29")
+    day = lambda d: M.period_of(pd.Timestamp(d), last)
+    assert day("2026-11-10") == "Ordinary weekdays" and day("2026-11-14") == "Ordinary weekends"
+    assert day("2026-12-25") == "Christmas Day" and day("2026-12-24") == "Christmas week weekdays"
+    assert day("2026-12-26") is None and day("2026-12-10") is None and day("2026-12-30") is None

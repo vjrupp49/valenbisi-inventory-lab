@@ -28,6 +28,7 @@ Status: describes what the code does today. Where something is a plan, it says s
 | `seg_station_abc_xyz` | station | ABC/XYZ segmentation |
 
 Definitions: stockout = installed, renting, 0 bikes. Blockout = installed, returning, 0 docks.
+Readings with no bike and no free dock while "renting" are treated as a broken station and left out of headline rates.
 Feed ids that are not real Valencia stations (station 299, an operator lab station) are dropped in staging via `dbt/seeds/excluded_stations.csv`.
 Non-installed stations and not-renting spells are excluded from service-level metrics. Headline rates also drop rows
 whose count has been flat for 12 h or more. Flat time is counted from the station's last observed change, or from

@@ -125,3 +125,14 @@ Dataset `data-freeze-2026-12-10`: snapshots through 2026-12-10 23:50 UTC. Number
 - **Frozen counts:** 3.15% of readings unchanged for 6 hours and 0.69% for 12 hours (D8), in line with earlier freezes.
 - **Weather is now missing for 477 of 8,923 runs (5%)**, mostly in mid November and around Dec 1 (E1). The recorded errors are mainly Open-Meteo read timeouts, with some rate-limit (429) and 503 responses. Station data is unaffected and no analysis uses weather yet. If weather is ever analysed, the gaps can be filled from Open-Meteo's historical data.
 - **Stations reporting neither bikes nor docks** (found 2026-12-15 while building the atlas): 4,263 readings at 22 stations show 0 bikes and 0 free docks while "renting". They currently count as both a stockout and a blockout. They are under 0.2% of readings, but for a few stations they are several percent of the time. Not yet excluded.
+
+## Re-run on the fourth freeze (2026-12-30)
+Dataset `data-freeze-2026-12-29`. Numbers: [data_integrity_results.md](data_integrity_results.md); the 62-day tables are in [archive/freeze-2026-12-10/](archive/freeze-2026-12-10/).
+
+- **Completeness:** 11,643 snapshots, 3,228,928 station rows; 11 of 11,654 runs failed (A5). Median gap 10 minutes; 33 gaps over 15 minutes, 4 over an hour (A3).
+- **Reconciliation:** the SQL models match the raw data exactly (G1).
+- **Network changes:** station 300, never installed before, was installed from Dec 18; station 150 remains not installed (B5).
+- **`last_reported`** still does not track changes: it moved in 3.3% of intervals where the count changed (C3b).
+- **Broken stations are now excluded** from headline rates: readings with 0 bikes and 0 free docks while "renting". Station 14 was in this state for all of Christmas week.
+- **Weather** is missing for 525 of 11,654 runs (4.5%) (E1).
+

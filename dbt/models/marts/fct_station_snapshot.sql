@@ -9,6 +9,8 @@
 --   is_stockout / is_blockout : RAW. installed + renting + 0 bikes  /  installed + returning + 0 free docks.
 --   is_stockout_eligible / is_blockout_eligible : installed + renting (or returning) minus stuck-excluded rows.
 --                          Use these as the population for headline rates.
+--   is_dead             : "renting" yet offering 0 bikes AND 0 free docks, which is a broken station, not demand.
+--                          Left out of the eligible populations (decided 2026-12-30).
 --   is_not_renting      : installed but bikes cannot be taken (an out-of-service spell).
 --   bikes_delta         : bikes - previous bikes, only when the previous snapshot is at most `max_delta_gap_minutes`
 --                          earlier (otherwise null: we cannot tell what happened in a gap).
@@ -74,11 +76,12 @@ select
     (f.flat_hours >= {{ var('stuck_flag_hours') }})    as is_stuck,
     (f.flat_hours >= {{ var('stuck_exclude_hours') }}) as is_stuck_excluded,
     (f.is_installed and not f.is_renting)              as is_not_renting,
+    (f.is_installed and f.is_renting and f.bikes = 0 and f.docks = 0) as is_dead,
     (f.is_installed and f.is_renting and f.bikes = 0)   as is_stockout,
     (f.is_installed and f.is_returning and f.docks = 0) as is_blockout,
-    (f.is_installed and f.is_renting
+    (f.is_installed and f.is_renting and not (f.bikes = 0 and f.docks = 0)
         and f.flat_hours < {{ var('stuck_exclude_hours') }})   as is_stockout_eligible,
-    (f.is_installed and f.is_returning
+    (f.is_installed and f.is_returning and not (f.is_renting and f.bikes = 0 and f.docks = 0)
         and f.flat_hours < {{ var('stuck_exclude_hours') }})   as is_blockout_eligible,
     f.is_installed                                     as is_service_eligible,
     case when f.prev_snapshot_ts is not null

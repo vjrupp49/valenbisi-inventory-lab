@@ -1,0 +1,105 @@
+---
+title: "Atlas part 2"
+---
+
+```{r setup, include=FALSE}
+# Built by docs/atlas/knit.R. Every number is computed from the tables in data/.
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, results = "asis")
+library(dplyr)
+read <- function(x) read.csv(file.path("data", paste0(x, ".csv")), encoding = "UTF-8")
+pct <- function(x, d = 0) paste0(formatC(100 * x, format = "f", digits = d), "%")
+num <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
+meta <- read("meta")
+st <- read("stations")
+xh <- read("christmas_hour")
+xs <- read("christmas_change")
+wk <- read("weekly")
+tb <- read("type_bikes")
+day_total <- function(p) sum(xh$movement[xh$period == p])
+rush <- function(p) xh$movement[xh$period == p & xh$hour == 8]
+empty <- function(p) mean(xh$stockout_rate[xh$period == p])
+n_of <- function(p) max(xh$days[xh$period == p])
+xmas <- "Christmas week weekdays"
+usual <- "Ordinary weekdays"
+table_md <- function(df) cat(knitr::kable(df, format = "pipe", row.names = FALSE), sep = "\n")
+full_weeks <- nrow(wk)
+magnets <- tb |> filter(cluster == 4, day_type == "weekday")
+drains <- tb |> filter(cluster == 1, day_type == "weekday")
+campus <- xs |> arrange(change) |> head(10)
+```
+
+# Atlas part 2: over time and up close
+
+[Back to the atlas](README.md). Data to `r format(as.Date(meta$last_day), "%d %B %Y")`, frozen copy `r meta$freeze`.
+
+## Christmas
+
+The collection now covers its first Christmas, so for the first time it can be compared with ordinary weeks.
+"Ordinary" means `r n_of(usual)` weekdays from 9 November to 4 December. "Christmas week" means the
+`r n_of(xmas)` weekdays from 23 December, leaving out Christmas Day.
+
+![Hour by hour: ordinary days compared with Christmas](figures/13_christmas_rhythm.png)
+
+- Bike movement on a Christmas-week weekday was **`r pct(1 - day_total(xmas) / day_total(usual))` lower** than on an ordinary one.
+- The **08:00 rush fell by `r pct(1 - rush(xmas) / rush(usual))`**. The day looks much more like a weekend.
+- Christmas Day itself had `r pct(1 - day_total("Christmas Day") / day_total(usual))` less movement than an ordinary weekday, with no morning at all.
+- Stations were **less** often empty: `r pct(empty(xmas), 1)` of the time against `r pct(empty(usual), 1)`.
+
+![Map of how much each station's movement changed in Christmas week](figures/14_christmas_map.png)
+
+The sharpest falls are around the university:
+
+```{r}
+campus |> transmute(Station = paste(station_id, name), `Usual movements a day` = num(usual),
+                    `Christmas week` = num(xmas), Change = paste0(num(100 * change), "%")) |> table_md()
+```
+
+**Be careful with this.** It is one Christmas and only `r n_of(xmas)` weekdays. Movement was already drifting
+down through December (next section), so not all of the fall is Christmas. The pattern around the campus fits
+students being away, but the data cannot confirm why.
+
+## The season, day by day
+
+![Calendar of movement and empty stations for every day](figures/12_calendar.png)
+
+![Week-by-week trends](figures/15_weekly.png)
+
+Over `r full_weeks` full weeks, movement went from about `r num(wk$movement[1])` a day to
+`r num(wk$movement[full_weeks])`, and the share of time stations had no bike went from
+`r pct(wk$stockout_rate[1], 1)` to `r pct(wk$stockout_rate[full_weeks], 1)`. Over the same weeks it got colder,
+fewer bikes were marked out of service, and the holidays arrived. These all changed together, so the data
+cannot say which of them is responsible.
+
+## Weekday against weekend
+
+![Animated maps of an average weekday and weekend side by side](figures/weekday_vs_weekend.svg)
+
+## Every station at once
+
+![One line per station showing its weekday](figures/16_fingerprints.png)
+
+Each thin line is one station across an average weekday, grouped by the four kinds from the atlas. The hard
+edge around 08:00 is the city going to work.
+
+## Where the parked bikes are
+
+![Bikes parked by station type through the day](figures/17_where_bikes_are.png)
+
+On a weekday, the morning magnets hold about `r num(min(magnets$bikes))` bikes at their lowest and
+`r num(max(magnets$bikes))` at their highest; the morning drains go from `r num(max(drains$bikes))` down to
+`r num(min(drains$bikes))`. At weekends the swing mostly disappears.
+
+## The hardest stations
+
+![Report cards for the twelve hardest stations](figures/18_report_cards.png)
+
+Some stations have **both** problems at different times of day: no bike all night, then no free dock mid-morning.
+Neither more docks nor more bikes on their own would fix both; the bikes need to move at the right hour.
+
+## Distance from the centre
+
+![How far each kind of station is from the city hall square](figures/19_distance.png)
+
+---
+
+*Station data: JCDecaux Open Licence (Valenbisi GBFS). Weather: Open-Meteo, CC BY 4.0.*

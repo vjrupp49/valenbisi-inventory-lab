@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-FIRST_DAY, LAST_DAY = "2026-10-10", "2026-12-10"
+FIRST_DAY = "2026-10-10"  # first complete day of collection
 WALK_M = 400  # straight-line "short walk" (about 5 minutes); real walking distance is longer
 MIN_DAYS = 14  # stations with fewer days are left out (same threshold as the segmentation)
 
@@ -105,6 +105,12 @@ def build(db: Path, out: Path) -> None:
             df = df.sort_values(keys, kind="stable")
         df.to_csv(out / f"{name}.csv", index=False, float_format="%.5g")
 
+
+    # The last complete Madrid day in the warehouse (so a new freeze needs no code change).
+    LAST_DAY = str(con.execute("select max(local_date) from (select local_date from fct_station_snapshot group by 1 "
+                               "having count(distinct snapshot_ts) >= 120)").fetchone()[0])
+    freeze = (ROOT / "docs" / "freeze.txt").read_text(encoding="utf-8").strip()
+    save(pd.DataFrame([{"freeze": freeze, "first_day": FIRST_DAY, "last_day": LAST_DAY}]), "meta")
 
     # One view used everywhere: installed stations, complete local days only.
     con.execute(f"""

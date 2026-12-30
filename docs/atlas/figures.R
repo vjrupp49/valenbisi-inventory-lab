@@ -20,6 +20,9 @@ save_fig <- function(name, plot, w = 9, h = 7) {
 
 blue <- "#2a78d6"; red <- "#c0392b"; ink <- "#191919"; muted <- "#666666"; ghost <- "#d9d9d9"
 st <- read("stations")
+meta <- read("meta")
+n_days <- nrow(read("city_day"))
+period <- paste(format(as.Date(meta$first_day), "%d %b"), "to", format(as.Date(meta$last_day), "%d %b %Y"))
 asp <- 1 / cos(mean(st$lat) * pi / 180)
 
 theme_map <- theme_void(base_size = 11) +
@@ -203,7 +206,7 @@ save_fig("11_jumps", ggplot(j, aes(hour, n, fill = group)) +
   scale_x_continuous(breaks = seq(0, 21, 3)) + scale_y_continuous(labels = function(x) comma(abs(x))) +
   labs(x = "Hour of day", y = "Jumps of 8+ bikes  (removed below, added above)",
        title = "Big sudden changes: a truck, or a crowd of commuters?",
-       subtitle = "Changes of 8 or more bikes between two readings 10 minutes apart, all 62 days") + theme_chart, 10, 5.5)
+       subtitle = paste("Changes of 8 or more bikes between two readings 10 minutes apart, all", n_days, "days")) + theme_chart, 10, 5.5)
 
 # Social / README hero: the two personalities that move the city -----------------------------------
 hero_d <- st |> mutate(kind = case_when(cluster == 1 ~ "Emptied in the morning", cluster == 4 ~ "Filled in the morning", TRUE ~ "Other")) |>
@@ -214,5 +217,5 @@ save_fig("00_hero", base_map(hero_d) +
   scale_size_area(max_size = 4.5, guide = "none") +
   guides(colour = guide_legend(override.aes = list(size = 3.5))) +
   labs(title = "Where Valencia's bikes go in the morning",
-       subtitle = "Weekdays, Oct 10 to Dec 10 2026, from 62 days of live station data"), 8, 7.5)
+       subtitle = paste0("Weekdays, ", period, ", from ", n_days, " days of live station data")), 8, 7.5)
 cat("figures written to", dir_fig, "\n")

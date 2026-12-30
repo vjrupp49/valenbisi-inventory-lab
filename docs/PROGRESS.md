@@ -153,3 +153,11 @@
 - Found: 22 stations sometimes report 0 bikes and 0 docks while renting (4,263 readings). Documented; headline definitions not changed.
 - Decisions: no street basemap (would need a download Vincent had not approved); no GitHub Pages; 400 m as "nearby"; 4 station types (85% / 75% stable on split data).
 - Questions for Vincent: add an OpenStreetMap outline behind the maps? Exclude 0-bikes-0-docks readings from headline rates?
+
+## 2026-12-30 Fourth freeze (81 days) and atlas part 2
+- Collection healthy (999 of last 1,000 runs ok). Tag `data-freeze-2026-12-29` pushed; worktree `data_frozen_80d/`; 62-day results in docs/archive/freeze-2026-12-10/.
+- Methodology change: 0-bikes-0-docks "renting" readings excluded from headline rates (`is_dead`, tested).
+- New: `src/rerun_freeze.py` re-runs everything; freeze name in `docs/freeze.txt`; atlas part 2 (Christmas, calendar, weekly, fingerprints, report cards, weekday vs weekend animation).
+- Findings held. Stockout 11.6%, blockout 6.3%; 1 h forecast +17.3% vs best baseline; 6 h worse than weekly average; 3 h simulated edge 33/day. XYZ labels less stable (kappa 0.47 between halves).
+- Still open: social preview upload (GitHub sign-in in Chrome); OpenStreetMap background (needs Vincent's OK); 90-day freeze ~2027-01-09 (run `python src/rerun_freeze.py`); timer token renewal ~2027-02-15.
+
